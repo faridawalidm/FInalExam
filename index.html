@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Course Registration · AUC Onsi Sawiris School of Business</title>
+
+<!-- ============ FONTS ============ -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Space+Mono:wght@400;700&family=Albert+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+<!-- ====== RUNTIME (bundled locally — zero external dependencies) ====== -->
+<script src="vendor/react.js"></script>
+<script src="vendor/react-dom.js"></script>
+<script src="vendor/babel.js"></script>
+<script src="vendor/supabase.js"></script>
+
+<style>
+:root {
+  --ink:        #1a1714;
+  --paper:      #f4efe6;
+  --paper-2:    #ece4d4;
+  --card:       #fbf8f1;
+  --rust:       #b3431f;
+  --rust-dark:  #8a3014;
+  --olive:      #5a5f3a;
+  --gold:       #c9962f;
+  --line:       #d8cdb8;
+  --muted:      #7a7064;
+  --ok:         #45663f;
+  --err:        #9a2b1a;
+  --shadow:     0 18px 40px -22px rgba(40,28,16,.45);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body { background: var(--paper); }
+
+body {
+  font-family: 'Albert Sans', sans-serif;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  /* layered paper texture */
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(201,150,47,.07), transparent 36%),
+    radial-gradient(circle at 88% 78%, rgba(179,67,31,.07), transparent 40%),
+    repeating-linear-gradient(0deg, rgba(0,0,0,.014) 0 1px, transparent 1px 4px);
+}
+
+::selection { background: var(--rust); color: var(--paper); }
+
+/* ---------- shell ---------- */
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+/* ---------- top bar ---------- */
+.topbar {
+  border-bottom: 1.5px solid var(--ink);
+  background: var(--paper);
+  position: sticky; top: 0; z-index: 50;
+}
+.topbar-in {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 24px; max-width: 1120px; margin: 0 auto;
+}
+.brand { display: flex; align-items: baseline; gap: 12px; }
+.brand-mark {
+  font-family: 'Fraunces', serif; font-weight: 700; font-size: 1.45rem;
+  letter-spacing: -.02em;
+}
+.brand-mark .dot { color: var(--rust); }
+.brand-sub {
+  font-family: 'Space Mono', monospace; font-size: .64rem;
+  text-transform: uppercase; letter-spacing: .18em; color: var(--muted);
+}
+.nav { display: flex; gap: 4px; }
+.nav button {
+  font-family: 'Space Mono', monospace; font-size: .7rem;
+  text-transform: uppercase; letter-spacing: .1em;
+  background: none; border: none; cursor: pointer; color: var(--muted);
+  padding: 8px 14px; border-radius: 2px; transition: .18s;
+}
+.nav button:hover { color: var(--ink); }
+.nav button.on { background: var(--ink); color: var(--paper); }
+
+/* ---------- hero ---------- */
+.hero { padding: 64px 0 40px; position: relative; overflow: hidden; }
+.hero-kicker {
+  font-family: 'Space Mono', monospace; font-size: .72rem;
+  text-transform: uppercase; letter-spacing: .26em; color: var(--rust);
+  margin-bottom: 18px;
+}
+.hero h1 {
+  font-family: 'Fraunces', serif; font-weight: 600;
+  font-size: clamp(2.6rem, 6.5vw, 5rem); line-height: .98;
+  letter-spacing: -.03em; max-width: 14ch;
+}
+.hero h1 em { font-style: italic; color: var(--rust); }
+.hero p {
+  margin-top: 22px; max-width: 46ch; font-size: 1.05rem;
+  color: var(--muted); line-height: 1.6;
+}
+.hero-meta {
+  margin-top: 30px; display: flex; gap: 28px; flex-wrap: wrap;
+  font-family: 'Space Mono', monospace; font-size: .72rem;
+  text-transform: uppercase; letter-spacing: .1em; color: var(--muted);
+}
+.hero-meta b { color: var(--ink); display: block; font-size: 1.5rem; font-family:'Fraunces',serif; }
+.hero-deco {
+  position: absolute; right: -40px; top: 30px; width: 260px; height: 260px;
+  border: 1.5px solid var(--line); border-radius: 50%;
+  display: grid; place-items: center; opacity: .8;
+}
+.hero-deco::before {
+  content:''; width: 170px; height: 170px;
+  border: 1.5px solid var(--gold); border-radius: 50%;
+}
+.hero-deco span {
+  position: absolute; font-family:'Space Mono',monospace; font-size:.6rem;
+  letter-spacing:.2em; color: var(--rust);
+}
+
+/* ---------- section heading ---------- */
+.sec-head { display: flex; align-items: baseline; gap: 16px; margin: 8px 0 28px; }
+.sec-num {
+  font-family:'Space Mono',monospace; font-size:.78rem; color: var(--rust);
+  border:1.5px solid var(--rust); border-radius:50%;
+  width: 30px; height: 30px; display:grid; place-items:center; flex:none;
+}
+.sec-head h2 {
+  font-family:'Fraunces',serif; font-weight:600; font-size: 1.9rem;
+  letter-spacing:-.02em;
+}
+.sec-head .rule { flex:1; border-bottom:1.5px dotted var(--line); }
+
+/* ---------- catalog ---------- */
+.catalog { padding: 30px 0 50px; }
+.controls {
+  display:flex; gap:10px; flex-wrap:wrap; margin-bottom: 26px;
+  align-items:center;
+}
+.controls input, .controls select {
+  font-family:'Albert Sans',sans-serif; font-size:.9rem;
+  padding:11px 14px; border:1.5px solid var(--ink); background:var(--card);
+  border-radius:3px; color:var(--ink);
+}
+.controls input { flex:1; min-width: 200px; }
+.controls input:focus, .controls select:focus { outline:2px solid var(--gold); outline-offset:1px; }
+
+.grid { display:grid; grid-template-columns: repeat(auto-fill,minmax(280px,1fr)); gap:18px; }
+
+.course {
+  background: var(--card); border:1.5px solid var(--ink); border-radius:4px;
+  padding: 20px; display:flex; flex-direction:column; gap:12px;
+  box-shadow: var(--shadow); transition: transform .16s, box-shadow .16s;
+  position:relative;
+}
+.course:hover { transform: translateY(-4px); box-shadow: 0 26px 46px -22px rgba(40,28,16,.5); }
+.course-top { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+.course-code {
+  font-family:'Space Mono',monospace; font-size:.72rem; font-weight:700;
+  background: var(--ink); color: var(--paper); padding:4px 8px; border-radius:2px;
+  letter-spacing:.05em;
+}
+.dept-tag {
+  font-family:'Space Mono',monospace; font-size:.6rem; text-transform:uppercase;
+  letter-spacing:.12em; color:var(--olive); border:1px solid var(--olive);
+  padding:3px 7px; border-radius:2px;
+}
+.course h3 { font-family:'Fraunces',serif; font-weight:600; font-size:1.18rem; line-height:1.15; }
+.course .desc { font-size:.85rem; color:var(--muted); line-height:1.5; flex:1; }
+.course-foot {
+  display:flex; justify-content:space-between; align-items:center;
+  border-top:1.5px dotted var(--line); padding-top:12px;
+  font-family:'Space Mono',monospace; font-size:.72rem; color:var(--muted);
+}
+.seats-bar { height:6px; background:var(--paper-2); border-radius:3px; overflow:hidden; margin-top:4px; }
+.seats-fill { height:100%; background:var(--olive); }
+.seats-fill.low { background:var(--rust); }
+.pick-btn {
+  font-family:'Space Mono',monospace; font-size:.68rem; text-transform:uppercase;
+  letter-spacing:.08em; padding:8px 12px; border-radius:3px; cursor:pointer;
+  border:1.5px solid var(--ink); background:var(--paper); transition:.16s;
+}
+.pick-btn:hover { background:var(--ink); color:var(--paper); }
+.pick-btn.added { background:var(--olive); color:var(--paper); border-color:var(--olive); }
+.pick-btn.full { background:var(--paper-2); color:var(--muted); border-color:var(--line); cursor:not-allowed; }
+
+/* ---------- form ---------- */
+.form-section { padding: 14px 0 70px; }
+.form-card {
+  background: var(--card); border:1.5px solid var(--ink); border-radius:6px;
+  box-shadow: var(--shadow); overflow:hidden;
+}
+.form-card-head {
+  background: var(--ink); color: var(--paper); padding:18px 26px;
+  display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;
+}
+.form-card-head h3 { font-family:'Fraunces',serif; font-weight:500; font-size:1.3rem; }
+.form-card-head span { font-family:'Space Mono',monospace; font-size:.68rem; color:var(--gold); letter-spacing:.1em; }
+.form-body { padding: 26px; }
+
+.field-row { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+.field { margin-bottom:18px; }
+.field label {
+  display:block; font-family:'Space Mono',monospace; font-size:.68rem;
+  text-transform:uppercase; letter-spacing:.1em; margin-bottom:7px; color:var(--ink);
+}
+.field label .req { color:var(--rust); }
+.field input, .field select, .field textarea {
+  width:100%; font-family:'Albert Sans',sans-serif; font-size:.92rem;
+  padding:11px 13px; border:1.5px solid var(--line); border-radius:3px;
+  background:var(--paper); color:var(--ink); transition:.14s;
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+  outline:none; border-color:var(--ink); background:#fff;
+}
+.field input.bad, .field select.bad { border-color:var(--err); background:#fbecea; }
+.field .hint { font-size:.74rem; color:var(--muted); margin-top:5px; }
+.field .err-msg { font-size:.74rem; color:var(--err); margin-top:5px; font-weight:500; }
+textarea { resize:vertical; min-height:70px; }
+
+fieldset { border:1.5px dotted var(--line); border-radius:4px; padding:14px 16px; margin-bottom:18px; }
+legend {
+  font-family:'Space Mono',monospace; font-size:.68rem; text-transform:uppercase;
+  letter-spacing:.1em; padding:0 8px; color:var(--rust);
+}
+.opt-row { display:flex; gap:20px; flex-wrap:wrap; }
+.opt {
+  display:flex; align-items:center; gap:8px; font-size:.9rem; cursor:pointer;
+  padding:6px 0;
+}
+.opt input { width:auto; accent-color: var(--rust); transform:scale(1.15); cursor:pointer; }
+
+.chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:4px; }
+.chip {
+  font-family:'Space Mono',monospace; font-size:.72rem;
+  background:var(--paper-2); border:1.5px solid var(--ink); border-radius:3px;
+  padding:6px 10px; display:flex; align-items:center; gap:8px;
+}
+.chip b { font-weight:700; }
+.chip button {
+  border:none; background:var(--rust); color:#fff; width:16px; height:16px;
+  border-radius:50%; cursor:pointer; font-size:.7rem; line-height:1; display:grid; place-items:center;
+}
+.chips-empty { font-size:.82rem; color:var(--muted); font-style:italic; }
+
+.credit-meter {
+  display:flex; justify-content:space-between; align-items:center;
+  background:var(--paper-2); border:1.5px solid var(--line); border-radius:3px;
+  padding:10px 14px; margin-top:10px;
+  font-family:'Space Mono',monospace; font-size:.78rem;
+}
+.credit-meter b { font-size:1.05rem; }
+.credit-meter.over b { color:var(--err); }
+
+.submit-row { display:flex; gap:12px; align-items:center; margin-top:8px; flex-wrap:wrap; }
+.btn {
+  font-family:'Space Mono',monospace; font-size:.78rem; text-transform:uppercase;
+  letter-spacing:.1em; padding:14px 26px; border-radius:3px; cursor:pointer;
+  border:1.5px solid var(--ink); transition:.16s; font-weight:700;
+}
+.btn-primary { background:var(--rust); color:var(--paper); border-color:var(--rust); }
+.btn-primary:hover { background:var(--rust-dark); border-color:var(--rust-dark); }
+.btn-primary:disabled { background:var(--line); color:var(--muted); border-color:var(--line); cursor:not-allowed; }
+.btn-ghost { background:transparent; color:var(--ink); }
+.btn-ghost:hover { background:var(--ink); color:var(--paper); }
+
+/* ---------- banners ---------- */
+.banner {
+  border-radius:4px; padding:14px 18px; margin-bottom:20px;
+  font-size:.9rem; display:flex; gap:12px; align-items:flex-start;
+  border:1.5px solid;
+}
+.banner.ok  { background:#eef2e8; border-color:var(--ok); color:var(--ok); }
+.banner.err { background:#fbecea; border-color:var(--err); color:var(--err); }
+.banner.info{ background:#f3eee0; border-color:var(--gold); color:var(--rust-dark); }
+.banner b { font-family:'Space Mono',monospace; text-transform:uppercase; font-size:.72rem; letter-spacing:.1em; }
+
+/* ---------- records table ---------- */
+.records { padding: 14px 0 80px; }
+.tbl-wrap { overflow-x:auto; border:1.5px solid var(--ink); border-radius:5px; background:var(--card); box-shadow:var(--shadow); }
+table { width:100%; border-collapse:collapse; min-width:680px; }
+th {
+  font-family:'Space Mono',monospace; font-size:.66rem; text-transform:uppercase;
+  letter-spacing:.1em; text-align:left; padding:13px 14px;
+  background:var(--ink); color:var(--paper);
+}
+td { padding:13px 14px; font-size:.86rem; border-bottom:1px solid var(--line); }
+tr:last-child td { border-bottom:none; }
+tr:hover td { background:var(--paper-2); }
+.pill {
+  font-family:'Space Mono',monospace; font-size:.66rem; padding:3px 8px;
+  border-radius:10px; background:var(--olive); color:#fff;
+}
+.empty-state {
+  text-align:center; padding:60px 20px; color:var(--muted);
+}
+.empty-state .big { font-family:'Fraunces',serif; font-size:1.4rem; color:var(--ink); margin-bottom:8px; }
+
+/* ---------- footer ---------- */
+.foot {
+  border-top:1.5px solid var(--ink); padding:30px 0; margin-top:20px;
+  font-family:'Space Mono',monospace; font-size:.72rem; color:var(--muted);
+  display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;
+}
+
+/* ---------- spinner / load ---------- */
+.spin {
+  width:16px; height:16px; border:2px solid var(--line); border-top-color:var(--rust);
+  border-radius:50%; animation:sp .7s linear infinite; display:inline-block;
+}
+@keyframes sp { to { transform:rotate(360deg); } }
+
+.fade { animation: fade .4s ease both; }
+@keyframes fade { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+
+/* ---------- responsive ---------- */
+@media (max-width: 700px) {
+  .field-row { grid-template-columns:1fr; }
+  .hero-deco { display:none; }
+  .hero { padding:42px 0 30px; }
+  .nav button { padding:7px 9px; font-size:.62rem; }
+  .brand-sub { display:none; }
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useMemo, useCallback } = React;
+
+/* ================================================================
+   CONFIG  —  Supabase backend
+   Replace these two values with your own Supabase project's
+   URL + anon key (Project Settings → API).  Until then the app
+   automatically falls back to a local in-browser mock backend so
+   it still works on first load.
+   ================================================================ */
+const SUPABASE_URL  = "https://YOUR-PROJECT.supabase.co";
+const SUPABASE_KEY  = "YOUR-ANON-PUBLIC-KEY";
+
+const usingRealBackend =
+  !SUPABASE_URL.includes("YOUR-PROJECT") && !SUPABASE_KEY.includes("YOUR-ANON");
+
+const sb = usingRealBackend
+  ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+  : null;
+
+/* ----------------------------------------------------------------
+   COURSE CATALOG  (seed data — also used to seed the DB)
+   ---------------------------------------------------------------- */
+const CATALOG = [
+  { code:"BADM201", title:"Principles of Management", dept:"Management",
+    credits:3, instructor:"Dr. N. Hassan", capacity:40, enrolled:31,
+    desc:"Foundations of planning, organizing, leading and controlling in modern organizations." },
+  { code:"ACCT202", title:"Financial Accounting", dept:"Accounting",
+    credits:3, instructor:"Dr. M. Fawzy", capacity:35, enrolled:34,
+    desc:"Recording, classifying and reporting financial transactions and statements." },
+  { code:"ECON101", title:"Microeconomics", dept:"Economics",
+    credits:3, instructor:"Dr. S. Adel", capacity:50, enrolled:22,
+    desc:"Consumer behaviour, market structures, supply, demand and elasticity." },
+  { code:"MKTG305", title:"Marketing Strategy", dept:"Marketing",
+    credits:3, instructor:"Dr. L. Sami", capacity:30, enrolled:30,
+    desc:"Segmentation, positioning, branding and competitive strategy in dynamic markets." },
+  { code:"MIS340",  title:"Information Systems Analysis", dept:"MIS",
+    credits:3, instructor:"Dr. K. Younan", capacity:32, enrolled:18,
+    desc:"Requirements engineering, system modelling, DFDs and the software lifecycle." },
+  { code:"FINC310", title:"Corporate Finance", dept:"Finance",
+    credits:3, instructor:"Dr. R. Galal", capacity:36, enrolled:27,
+    desc:"Capital budgeting, valuation, risk-return trade-offs and financing decisions." },
+  { code:"OPMG320", title:"Operations & Supply Chain", dept:"Management",
+    credits:3, instructor:"Dr. H. Zaki", capacity:34, enrolled:9,
+    desc:"Process design, inventory control, lean thinking and logistics networks." },
+  { code:"BANL410", title:"Business Analytics", dept:"MIS",
+    credits:4, instructor:"Dr. A. Maged", capacity:28, enrolled:25,
+    desc:"Descriptive and predictive analytics, dashboards and data-driven decisions." },
+];
+
+const MAX_CREDITS = 18;
+
+/* ----------------------------------------------------------------
+   MOCK BACKEND  —  used only when Supabase keys are not set.
+   Persists to localStorage so the demo is still "real".
+   ---------------------------------------------------------------- */
+const Mock = {
+  key: "scrs_registrations",
+  list() {
+    try { return JSON.parse(localStorage.getItem(this.key) || "[]"); }
+    catch { return []; }
+  },
+  insert(rec) {
+    const all = this.list();
+    const row = { ...rec, id: Date.now(), created_at: new Date().toISOString() };
+    all.unshift(row);
+    localStorage.setItem(this.key, JSON.stringify(all));
+    return row;
+  },
+};
+
+/* ----------------------------------------------------------------
+   API LAYER  —  one interface, two implementations
+   ---------------------------------------------------------------- */
+const API = {
+  async getRegistrations() {
+    if (usingRealBackend) {
+      const { data, error } = await sb
+        .from("registrations")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data || [];
+    }
+    await new Promise(r => setTimeout(r, 350)); // simulate latency
+    return Mock.list();
+  },
+  async createRegistration(rec) {
+    if (usingRealBackend) {
+      const { data, error } = await sb
+        .from("registrations")
+        .insert([rec])
+        .select()
+        .single();
+      if (error) throw error;
+      return data;
+    }
+    await new Promise(r => setTimeout(r, 450));
+    return Mock.insert(rec);
+  },
+};
+
+/* ================================================================
+   COMPONENTS
+   ================================================================ */
+
+function TopBar({ view, setView }) {
+  return (
+    <header className="topbar">
+      <div className="topbar-in">
+        <div className="brand">
+          <div className="brand-mark">Registrar<span className="dot">.</span></div>
+          <div className="brand-sub">AUC · Onsi Sawiris School of Business</div>
+        </div>
+        <nav className="nav">
+          {[["catalog","Catalog"],["register","Register"],["records","Records"]].map(([k,l])=>(
+            <button key={k} className={view===k?"on":""} onClick={()=>setView(k)}>{l}</button>
+          ))}
+        </nav>
+      </div>
+    </header>
+  );
+}
+
+function Hero({ setView }) {
+  return (
+    <section className="hero wrap">
+      <div className="hero-deco"><span>EST · 1919</span></div>
+      <div className="hero-kicker">Fall Semester · Course Enrollment</div>
+      <h1>Build your <em>semester</em>, one course at a time.</h1>
+      <p>
+        Browse the live course catalogue, check seat availability, and complete
+        your registration in a single guided form. Submissions are stored
+        instantly in the registration database.
+      </p>
+      <div className="hero-meta">
+        <div><b>{CATALOG.length}</b> courses open</div>
+        <div><b>{MAX_CREDITS}</b> credit max</div>
+        <div><b>6</b> departments</div>
+      </div>
+      <div className="submit-row" style={{marginTop:30}}>
+        <button className="btn btn-primary" onClick={()=>setView("catalog")}>Browse Catalogue</button>
+        <button className="btn btn-ghost" onClick={()=>setView("register")}>Skip to Registration</button>
+      </div>
+    </section>
+  );
+}
+
+function SecHead({ num, title }) {
+  return (
+    <div className="sec-head">
+      <div className="sec-num">{num}</div>
+      <h2>{title}</h2>
+      <div className="rule" />
+    </div>
+  );
+}
+
+function CourseCard({ course, picked, onToggle }) {
+  const ratio = course.enrolled / course.capacity;
+  const left  = course.capacity - course.enrolled;
+  const full  = left <= 0;
+  return (
+    <article className="course fade">
+      <div className="course-top">
+        <span className="course-code">{course.code}</span>
+        <span className="dept-tag">{course.dept}</span>
+      </div>
+      <h3>{course.title}</h3>
+      <p className="desc">{course.desc}</p>
+      <div>
+        <div className="course-foot" style={{borderTop:"none",paddingTop:0}}>
+          <span>{course.instructor}</span>
+          <span>{course.credits} cr</span>
+        </div>
+        <div className="seats-bar">
+          <div className={"seats-fill"+(ratio>0.85?" low":"")} style={{width:(ratio*100)+"%"}} />
+        </div>
+      </div>
+      <div className="course-foot">
+        <span>{full ? "Section full" : left+" seats left"}</span>
+        <button
+          className={"pick-btn "+(full?"full":picked?"added":"")}
+          disabled={full}
+          onClick={()=>onToggle(course)}>
+          {full ? "Full" : picked ? "✓ Added" : "+ Add"}
+        </button>
+      </div>
+    </article>
+  );
+}
+
+function Catalog({ picked, toggle, setView }) {
+  const [q, setQ]       = useState("");
+  const [dept, setDept] = useState("All");
+  const depts = ["All", ...Array.from(new Set(CATALOG.map(c=>c.dept)))];
+
+  const shown = CATALOG.filter(c => {
+    const hitQ = (c.title+c.code+c.instructor).toLowerCase().includes(q.toLowerCase());
+    const hitD = dept==="All" || c.dept===dept;
+    return hitQ && hitD;
+  });
+
+  return (
+    <section className="catalog wrap">
+      <SecHead num="01" title="Course Catalogue" />
+      <div className="controls">
+        <input placeholder="Search by title, code or instructor…"
+               value={q} onChange={e=>setQ(e.target.value)} />
+        <select value={dept} onChange={e=>setDept(e.target.value)}>
+          {depts.map(d=><option key={d}>{d}</option>)}
+        </select>
+        <button className="btn btn-ghost" onClick={()=>setView("register")}>
+          Continue ({picked.length})
+        </button>
+      </div>
+      {shown.length === 0
+        ? <div className="empty-state"><div className="big">No courses match.</div>
+            Try a different search term or department.</div>
+        : <div className="grid">
+            {shown.map(c=>(
+              <CourseCard key={c.code} course={c}
+                picked={picked.some(p=>p.code===c.code)}
+                onToggle={toggle} />
+            ))}
+          </div>}
+    </section>
+  );
+}
+
+const BLANK = {
+  studentId:"", firstName:"", lastName:"", email:"", phone:"",
+  program:"", level:"", semester:"Fall 2026", advising:"",
+  modePref:"In-person", agree:false, newsletter:false,
+};
+
+function RegisterForm({ picked, setPicked, setView, onSaved }) {
+  const [f, setF]         = useState(BLANK);
+  const [errs, setErrs]   = useState({});
+  const [busy, setBusy]   = useState(false);
+  const [banner, setBanner] = useState(null);
+
+  const credits = useMemo(
+    ()=>picked.reduce((s,c)=>s+c.credits,0), [picked]);
+  const overload = credits > MAX_CREDITS;
+
+  const set = (k,v)=> setF(p=>({...p,[k]:v}));
+
+  function validate() {
+    const e = {};
+    if (!/^9\d{8}$/.test(f.studentId))
+      e.studentId = "Enter a valid 9-digit AUC ID (starts with 9).";
+    if (!f.firstName.trim()) e.firstName = "First name is required.";
+    if (!f.lastName.trim())  e.lastName  = "Last name is required.";
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email))
+      e.email = "Enter a valid email address.";
+    if (f.phone && !/^[0-9+\-\s]{7,15}$/.test(f.phone))
+      e.phone = "Phone number looks invalid.";
+    if (!f.program) e.program = "Select your program.";
+    if (!f.level)   e.level   = "Select your academic level.";
+    if (picked.length === 0) e.courses = "Add at least one course from the catalogue.";
+    if (overload) e.courses = "Credit load exceeds the "+MAX_CREDITS+"-credit maximum.";
+    if (!f.agree) e.agree = "You must confirm the registration declaration.";
+    setErrs(e);
+    return Object.keys(e).length === 0;
+  }
+
+  async function submit() {
+    setBanner(null);
+    if (!validate()) {
+      setBanner({type:"err", title:"Check the form",
+        msg:"Some fields need your attention before submitting."});
+      window.scrollTo({top:0, behavior:"smooth"});
+      return;
+    }
+    setBusy(true);
+    const record = {
+      student_id:  f.studentId,
+      full_name:   f.firstName.trim()+" "+f.lastName.trim(),
+      email:       f.email.trim(),
+      phone:       f.phone.trim(),
+      program:     f.program,
+      level:       f.level,
+      semester:    f.semester,
+      mode_pref:   f.modePref,
+      newsletter:  f.newsletter,
+      advising_note: f.advising.trim(),
+      courses:     picked.map(c=>c.code).join(", "),
+      total_credits: credits,
+    };
+    try {
+      const saved = await API.createRegistration(record);
+      onSaved(saved);
+      setBanner({type:"ok", title:"Registration submitted",
+        msg:"Confirmation #"+saved.id+" — "+record.full_name+
+            " enrolled in "+picked.length+" course(s), "+credits+" credits."});
+      setF(BLANK); setPicked([]); setErrs({});
+      window.scrollTo({top:0, behavior:"smooth"});
+    } catch (err) {
+      setBanner({type:"err", title:"Submission failed",
+        msg: (err && err.message) || "Could not reach the server. Please retry."});
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="form-section wrap">
+      <SecHead num="02" title="Registration Form" />
+
+      {!usingRealBackend &&
+        <div className="banner info">
+          <b>Demo</b>
+          <span>Running on the local fallback backend. Add your Supabase
+          URL &amp; key in the config block to switch to the live database —
+          all data then persists in the cloud.</span>
+        </div>}
+
+      {banner &&
+        <div className={"banner "+banner.type}>
+          <b>{banner.title}</b><span>{banner.msg}</span>
+        </div>}
+
+      <div className="form-card">
+        <div className="form-card-head">
+          <h3>Student Enrollment Request</h3>
+          <span>{f.semester.toUpperCase()}</span>
+        </div>
+        <div className="form-body">
+
+          {/* --- identity --- */}
+          <fieldset>
+            <legend>Student Identity</legend>
+            <div className="field">
+              <label>AUC Student ID <span className="req">*</span></label>
+              <input className={errs.studentId?"bad":""} inputMode="numeric"
+                placeholder="9XXXXXXXX" value={f.studentId}
+                onChange={e=>set("studentId", e.target.value.replace(/\D/g,"").slice(0,9))} />
+              {errs.studentId
+                ? <div className="err-msg">{errs.studentId}</div>
+                : <div className="hint">Your 9-digit university ID.</div>}
+            </div>
+            <div className="field-row">
+              <div className="field">
+                <label>First Name <span className="req">*</span></label>
+                <input className={errs.firstName?"bad":""} value={f.firstName}
+                  onChange={e=>set("firstName", e.target.value)} />
+                {errs.firstName && <div className="err-msg">{errs.firstName}</div>}
+              </div>
+              <div className="field">
+                <label>Last Name <span className="req">*</span></label>
+                <input className={errs.lastName?"bad":""} value={f.lastName}
+                  onChange={e=>set("lastName", e.target.value)} />
+                {errs.lastName && <div className="err-msg">{errs.lastName}</div>}
+              </div>
+            </div>
+            <div className="field-row">
+              <div className="field">
+                <label>Email Address <span className="req">*</span></label>
+                <input className={errs.email?"bad":""} type="email"
+                  placeholder="name@aucegypt.edu" value={f.email}
+                  onChange={e=>set("email", e.target.value)} />
+                {errs.email && <div className="err-msg">{errs.email}</div>}
+              </div>
+              <div className="field">
+                <label>Phone <span style={{color:"var(--muted)"}}>(optional)</span></label>
+                <input className={errs.phone?"bad":""} placeholder="+20 ..."
+                  value={f.phone} onChange={e=>set("phone", e.target.value)} />
+                {errs.phone && <div className="err-msg">{errs.phone}</div>}
+              </div>
+            </div>
+          </fieldset>
+
+          {/* --- academic --- */}
+          <fieldset>
+            <legend>Academic Standing</legend>
+            <div className="field-row">
+              <div className="field">
+                <label>Program / Major <span className="req">*</span></label>
+                <select className={errs.program?"bad":""} value={f.program}
+                  onChange={e=>set("program", e.target.value)}>
+                  <option value="">— Select program —</option>
+                  <option>BSc Business Administration</option>
+                  <option>BSc Accounting</option>
+                  <option>BSc Economics</option>
+                  <option>BSc Management of Information Systems</option>
+                  <option>BSc Finance</option>
+                  <option>MSc / Graduate Program</option>
+                </select>
+                {errs.program && <div className="err-msg">{errs.program}</div>}
+              </div>
+              <div className="field">
+                <label>Academic Level <span className="req">*</span></label>
+                <select className={errs.level?"bad":""} value={f.level}
+                  onChange={e=>set("level", e.target.value)}>
+                  <option value="">— Select level —</option>
+                  <option>Freshman</option>
+                  <option>Sophomore</option>
+                  <option>Junior</option>
+                  <option>Senior</option>
+                  <option>Graduate</option>
+                </select>
+                {errs.level && <div className="err-msg">{errs.level}</div>}
+              </div>
+            </div>
+            <div className="field">
+              <label>Semester</label>
+              <select value={f.semester} onChange={e=>set("semester", e.target.value)}>
+                <option>Fall 2026</option>
+                <option>Spring 2027</option>
+                <option>Summer 2027</option>
+              </select>
+            </div>
+          </fieldset>
+
+          {/* --- delivery mode: radio buttons --- */}
+          <fieldset>
+            <legend>Preferred Delivery Mode</legend>
+            <div className="opt-row">
+              {["In-person","Hybrid","Online"].map(m=>(
+                <label key={m} className="opt">
+                  <input type="radio" name="mode" value={m}
+                    checked={f.modePref===m}
+                    onChange={e=>set("modePref", e.target.value)} />
+                  {m}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          {/* --- selected courses --- */}
+          <fieldset>
+            <legend>Selected Courses</legend>
+            {picked.length === 0
+              ? <div className="chips-empty">
+                  No courses selected yet —{" "}
+                  <a href="#" onClick={e=>{e.preventDefault();setView("catalog");}}
+                     style={{color:"var(--rust)"}}>open the catalogue</a>.
+                </div>
+              : <div className="chips">
+                  {picked.map(c=>(
+                    <span className="chip" key={c.code}>
+                      <b>{c.code}</b> · {c.credits}cr
+                      <button onClick={()=>setPicked(p=>p.filter(x=>x.code!==c.code))}>×</button>
+                    </span>
+                  ))}
+                </div>}
+            <div className={"credit-meter"+(overload?" over":"")}>
+              <span>TOTAL CREDIT LOAD</span>
+              <b>{credits} / {MAX_CREDITS}</b>
+            </div>
+            {errs.courses && <div className="err-msg">{errs.courses}</div>}
+          </fieldset>
+
+          {/* --- advising note --- */}
+          <div className="field">
+            <label>Note to Academic Advisor <span style={{color:"var(--muted)"}}>(optional)</span></label>
+            <textarea placeholder="Any scheduling conflicts, prerequisites to waive, etc."
+              value={f.advising} onChange={e=>set("advising", e.target.value)} />
+          </div>
+
+          {/* --- checkboxes --- */}
+          <fieldset>
+            <legend>Declarations</legend>
+            <label className="opt" style={{alignItems:"flex-start"}}>
+              <input type="checkbox" checked={f.agree}
+                onChange={e=>set("agree", e.target.checked)} />
+              <span>I confirm the information above is accurate and I accept the
+                university's add/drop and academic-integrity policies.
+                <span className="req"> *</span></span>
+            </label>
+            {errs.agree && <div className="err-msg">{errs.agree}</div>}
+            <label className="opt" style={{alignItems:"flex-start", marginTop:6}}>
+              <input type="checkbox" checked={f.newsletter}
+                onChange={e=>set("newsletter", e.target.checked)} />
+              <span>Email me registrar announcements and advising reminders.</span>
+            </label>
+          </fieldset>
+
+          {/* --- submit --- */}
+          <div className="submit-row">
+            <button className="btn btn-primary" onClick={submit} disabled={busy}>
+              {busy ? <><span className="spin" /> &nbsp;Submitting…</> : "Submit Registration"}
+            </button>
+            <button className="btn btn-ghost" disabled={busy}
+              onClick={()=>{ setF(BLANK); setPicked([]); setErrs({}); setBanner(null); }}>
+              Clear Form
+            </button>
+            <button className="btn btn-ghost" onClick={()=>setView("records")}>
+              View Records →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Records({ rows, loading, refresh }) {
+  return (
+    <section className="records wrap">
+      <SecHead num="03" title="Registration Records" />
+      <div className="controls">
+        <span style={{fontFamily:"'Space Mono',monospace",fontSize:".78rem",
+          color:"var(--muted)"}}>
+          {usingRealBackend ? "Live Supabase database" : "Local fallback store"} ·
+          {" "}{rows.length} record(s)
+        </span>
+        <button className="btn btn-ghost" onClick={refresh} disabled={loading}>
+          {loading ? <span className="spin"/> : "↻ Refresh"}
+        </button>
+      </div>
+      {loading
+        ? <div className="empty-state"><span className="spin"/><div style={{marginTop:10}}>Loading records…</div></div>
+        : rows.length === 0
+          ? <div className="empty-state">
+              <div className="big">No registrations yet.</div>
+              Submitted enrollment requests will appear here.
+            </div>
+          : <div className="tbl-wrap">
+              <table>
+                <thead><tr>
+                  <th>#</th><th>Student ID</th><th>Name</th><th>Program</th>
+                  <th>Level</th><th>Courses</th><th>Cr</th><th>Mode</th><th>Submitted</th>
+                </tr></thead>
+                <tbody>
+                  {rows.map(r=>(
+                    <tr key={r.id}>
+                      <td>{r.id}</td>
+                      <td style={{fontFamily:"'Space Mono',monospace"}}>{r.student_id}</td>
+                      <td>{r.full_name}</td>
+                      <td>{r.program}</td>
+                      <td><span className="pill">{r.level}</span></td>
+                      <td style={{fontFamily:"'Space Mono',monospace",fontSize:".78rem"}}>{r.courses}</td>
+                      <td>{r.total_credits}</td>
+                      <td>{r.mode_pref}</td>
+                      <td style={{color:"var(--muted)",fontSize:".78rem"}}>
+                        {new Date(r.created_at).toLocaleString()}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>}
+    </section>
+  );
+}
+
+/* ================================================================
+   ROOT APP
+   ================================================================ */
+function App() {
+  const [view, setView]     = useState("hero");
+  const [picked, setPicked] = useState([]);
+  const [rows, setRows]     = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  const toggle = useCallback((course)=>{
+    setPicked(p => p.some(x=>x.code===course.code)
+      ? p.filter(x=>x.code!==course.code)
+      : [...p, course]);
+  }, []);
+
+  const loadRecords = useCallback(async ()=>{
+    setLoading(true);
+    try { setRows(await API.getRegistrations()); }
+    catch (e) { console.error(e); setRows([]); }
+    finally { setLoading(false); }
+  }, []);
+
+  useEffect(()=>{ if (view==="records") loadRecords(); }, [view, loadRecords]);
+
+  return (
+    <>
+      <TopBar view={view==="hero"?"catalog":view} setView={setView} />
+      {view==="hero"     && <Hero setView={setView} />}
+      {(view==="hero"||view==="catalog") &&
+        <Catalog picked={picked} toggle={toggle} setView={setView} />}
+      {view==="register" &&
+        <RegisterForm picked={picked} setPicked={setPicked} setView={setView}
+          onSaved={(row)=> setRows(r=>[row,...r])} />}
+      {view==="records"  &&
+        <Records rows={rows} loading={loading} refresh={loadRecords} />}
+      <footer className="foot wrap">
+        <span>© 2026 Registrar · Student Course Registration System</span>
+        <span>React + Supabase · Responsive Build</span>
+      </footer>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
